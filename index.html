@@ -1,365 +1,1195 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProPad | Local Editor</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #ffffff;
-            --sidebar-bg: #f8f9fa;
-            --text-color: #333333;
-            --border-color: #e0e0e0;
-            --accent-color: #007bff;
-            --hover-color: #e9ecef;
-            --toolbar-bg: #ffffff;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProPad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Mona+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f11;
+  --surface: #17171a;
+  --surface2: #1e1e23;
+  --surface3: #26262d;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8e8ed;
+  --text2: #9898a8;
+  --text3: #5a5a6e;
+  --accent: #a78bfa;
+  --accent2: #7c5cfc;
+  --accent-soft: rgba(167,139,250,0.12);
+  --accent-glow: rgba(167,139,250,0.06);
+  --green: #34d399;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --r: 10px;
+  --r-sm: 6px;
+  --sidebar-w: 260px;
+  --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+}
 
-        [data-theme="dark"] {
-            --bg-color: #1e1e1e;
-            --sidebar-bg: #252526;
-            --text-color: #d4d4d4;
-            --border-color: #333333;
-            --accent-color: #0e639c;
-            --hover-color: #37373d;
-            --toolbar-bg: #2d2d2d;
-        }
+[data-light] {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface2: #f4f4f2;
+  --surface3: #ebebea;
+  --border: rgba(0,0,0,0.06);
+  --border2: rgba(0,0,0,0.11);
+  --text: #1a1a22;
+  --text2: #6b6b7a;
+  --text3: #aaaabc;
+  --accent: #7c5cfc;
+  --accent2: #5b3ddb;
+  --accent-soft: rgba(124,92,252,0.1);
+  --accent-glow: rgba(124,92,252,0.05);
+}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+*{box-sizing:border-box;margin:0;padding:0}
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            height: 100vh;
-            display: flex;
-            overflow: hidden;
-        }
+html,body{height:100%;overflow:hidden;background:var(--bg)}
 
-        /* Sidebar Styles */
-        .sidebar {
-            width: 260px;
-            background-color: var(--sidebar-bg);
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            transition: all 0.3s;
-        }
+body{
+  font-family:'Mona Sans',system-ui,sans-serif;
+  color:var(--text);
+  display:flex;
+  font-size:14px;
+}
 
-        .sidebar-header {
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--border2)}
 
-        .btn-new {
-            background: var(--accent-color);
-            color: white;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            width: 100%;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar-w);
+  min-width:var(--sidebar-w);
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  transition:width var(--transition), min-width var(--transition), opacity var(--transition);
+  overflow:hidden;
+  position:relative;
+  z-index:10;
+}
+.sidebar.collapsed{width:0;min-width:0;border-right:none;opacity:0;pointer-events:none}
 
-        .notes-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 10px;
-        }
+.sidebar-top{
+  padding:18px 16px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-family:'Instrument Serif',serif;
+  font-size:20px;
+  letter-spacing:-0.5px;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.logo-dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--accent);
+  display:inline-block;
+  box-shadow:0 0 8px var(--accent);
+}
+.icon-btn{
+  width:30px;height:30px;
+  border:none;background:none;cursor:pointer;
+  color:var(--text2);
+  border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  transition:background var(--transition),color var(--transition);
+  flex-shrink:0;
+}
+.icon-btn:hover{background:var(--surface3);color:var(--text)}
+.icon-btn svg{width:16px;height:16px}
 
-        .note-item {
-            padding: 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-bottom: 5px;
-            position: relative;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            font-size: 0.9rem;
-        }
+.sidebar-actions{padding:12px 12px 8px;display:flex;gap:6px}
+.btn-new{
+  flex:1;
+  background:var(--accent-soft);
+  border:1px solid rgba(167,139,250,0.2);
+  color:var(--accent);
+  padding:7px 12px;
+  border-radius:var(--r-sm);
+  cursor:pointer;
+  font-size:13px;
+  font-weight:500;
+  display:flex;align-items:center;gap:6px;
+  transition:all var(--transition);
+  font-family:inherit;
+}
+.btn-new:hover{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 20px rgba(167,139,250,0.3)}
 
-        .note-item:hover { background-color: var(--hover-color); }
-        .note-item.active { background-color: var(--accent-color); color: white; }
+.sidebar-section{
+  padding:6px 8px 4px;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  color:var(--text3);
+}
 
-        .delete-btn {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            display: none;
-            color: #ff4d4d;
-        }
+.notes-list{flex:1;overflow-y:auto;padding:4px 8px 8px}
+.note-item{
+  padding:10px 12px;
+  border-radius:var(--r-sm);
+  cursor:pointer;
+  margin-bottom:2px;
+  display:flex;align-items:center;gap:10px;
+  position:relative;
+  transition:background var(--transition);
+  overflow:hidden;
+  color:var(--text2);
+}
+.note-item:hover{background:var(--surface2);color:var(--text)}
+.note-item.active{background:var(--accent-soft);color:var(--accent)}
+.note-item.active .note-icon{color:var(--accent)}
+.note-icon{flex-shrink:0;width:14px;height:14px;opacity:0.6}
+.note-meta{flex:1;overflow:hidden}
+.note-title{
+  font-size:13px;
+  font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  line-height:1.3;
+}
+.note-date{font-size:11px;color:var(--text3);margin-top:2px}
+.note-del{
+  position:absolute;right:8px;
+  opacity:0;
+  background:none;border:none;cursor:pointer;
+  color:var(--red);
+  width:24px;height:24px;
+  border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--transition);
+  flex-shrink:0;
+}
+.note-item:hover .note-del{opacity:1}
+.note-del:hover{background:rgba(248,113,113,0.15)}
 
-        .note-item:hover .delete-btn { display: block; }
+.sidebar-bottom{
+  padding:12px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:6px;
+}
 
-        /* Main Content */
-        .main-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background-color: var(--bg-color);
-        }
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
 
-        .toolbar {
-            padding: 10px 20px;
-            background: var(--toolbar-bg);
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            gap: 15px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
+.topbar{
+  height:52px;
+  padding:0 16px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;
+}
+.topbar-title{
+  flex:1;
+  font-size:14px;
+  font-weight:500;
+  color:var(--text2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tag{
+  padding:3px 8px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:500;
+  background:var(--surface3);
+  color:var(--text3);
+  white-space:nowrap;
+}
+.tag.saved{background:rgba(52,211,153,0.1);color:var(--green)}
 
-        .toolbar-group {
-            display: flex;
-            gap: 5px;
-            border-right: 1px solid var(--border-color);
-            padding-right: 15px;
-        }
+.toolbar{
+  padding:8px 16px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:4px;
+  flex-wrap:wrap;
+  flex-shrink:0;
+}
+.tb-div{width:1px;height:20px;background:var(--border);margin:0 4px}
+.tb-btn{
+  height:28px;padding:0 8px;
+  border:none;background:none;cursor:pointer;
+  color:var(--text2);
+  border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  font-size:12px;
+  font-weight:500;
+  font-family:inherit;
+  transition:all var(--transition);
+  white-space:nowrap;
+}
+.tb-btn:hover{background:var(--surface3);color:var(--text)}
+.tb-btn.active{background:var(--accent-soft);color:var(--accent)}
+.tb-btn svg{width:14px;height:14px}
+select.tb-select{
+  height:28px;padding:0 8px;
+  border:1px solid var(--border);
+  background:var(--surface2);
+  color:var(--text2);
+  border-radius:var(--r-sm);
+  cursor:pointer;
+  font-size:12px;
+  font-family:inherit;
+  outline:none;
+  transition:all var(--transition);
+}
+select.tb-select:hover{border-color:var(--border2);color:var(--text)}
 
-        .tool-btn {
-            background: none;
-            border: 1px solid transparent;
-            color: var(--text-color);
-            padding: 5px 8px;
-            border-radius: 4px;
-            cursor: pointer;
-        }
+/* ── EDITOR AREA ── */
+.editor-wrap{
+  flex:1;
+  overflow-y:auto;
+  display:flex;
+  justify-content:center;
+  padding:60px 24px;
+  background:var(--bg);
+  transition:background var(--transition);
+}
+.editor-wrap.focus-mode{background:var(--bg);padding:80px 24px}
+.editor-wrap.focus-mode .editor{max-width:680px}
 
-        .tool-btn:hover { border-color: var(--border-color); background: var(--hover-color); }
+#editor{
+  width:100%;
+  max-width:760px;
+  min-height:400px;
+  outline:none;
+  font-family:'Mona Sans',system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.8;
+  color:var(--text);
+  caret-color:var(--accent);
+}
+#editor:empty::before{
+  content:attr(data-placeholder);
+  color:var(--text3);
+  pointer-events:none;
+}
+#editor h1{font-family:'Instrument Serif',serif;font-size:2.4em;font-weight:400;line-height:1.2;margin:0 0 16px;letter-spacing:-0.5px}
+#editor h2{font-family:'Instrument Serif',serif;font-size:1.7em;font-weight:400;line-height:1.3;margin:24px 0 12px;letter-spacing:-0.3px}
+#editor h3{font-size:1.1em;font-weight:600;margin:20px 0 8px}
+#editor p{margin-bottom:12px}
+#editor ul,#editor ol{margin:8px 0 12px 24px}
+#editor li{margin-bottom:4px}
+#editor blockquote{
+  border-left:3px solid var(--accent);
+  padding:8px 16px;
+  margin:16px 0;
+  color:var(--text2);
+  font-style:italic;
+  background:var(--accent-glow);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+}
+#editor code{
+  font-family:'DM Mono',monospace;
+  font-size:0.85em;
+  background:var(--surface3);
+  padding:2px 6px;
+  border-radius:4px;
+  color:var(--accent);
+}
+#editor pre{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:16px 20px;
+  overflow-x:auto;
+  margin:16px 0;
+}
+#editor pre code{background:none;padding:0;color:var(--text)}
+#editor a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(167,139,250,0.3)}
+#editor mark{background:rgba(251,191,36,0.25);color:var(--amber);padding:1px 3px;border-radius:3px}
+#editor hr{border:none;border-top:1px solid var(--border);margin:24px 0}
+#editor img{max-width:100%;border-radius:var(--r);border:1px solid var(--border);margin:8px 0}
 
-        #editor {
-            flex: 1;
-            padding: 40px;
-            outline: none;
-            overflow-y: auto;
-            line-height: 1.6;
-            font-size: 1.1rem;
-            max-width: 900px;
-            margin: 0 auto;
-            width: 100%;
-        }
+/* ── STATUS BAR ── */
+.statusbar{
+  height:32px;
+  display:flex;align-items:center;
+  padding:0 16px;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  gap:16px;
+  flex-shrink:0;
+}
+.stat{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px}
+.stat-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
 
-        .status-bar {
-            padding: 5px 20px;
-            font-size: 0.8rem;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            color: #888;
-        }
+/* ── AI PANEL ── */
+.ai-panel{
+  width:340px;min-width:340px;
+  background:var(--surface);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+  transition:width var(--transition),min-width var(--transition),opacity var(--transition);
+  overflow:hidden;
+}
+.ai-panel.hidden{width:0;min-width:0;opacity:0;pointer-events:none}
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .sidebar { width: 60px; }
-            .sidebar-header h2, .btn-new span, .note-item span { display: none; }
-            .sidebar-header { padding: 10px; }
-        }
-    </style>
+.ai-header{
+  padding:16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.ai-title{font-weight:600;font-size:14px;flex:1}
+.ai-badge{
+  padding:2px 8px;border-radius:20px;
+  font-size:10px;font-weight:600;letter-spacing:0.5px;
+  background:var(--accent-soft);color:var(--accent);
+}
+.ai-messages{
+  flex:1;overflow-y:auto;
+  padding:12px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.ai-msg{
+  padding:10px 12px;
+  border-radius:var(--r);
+  font-size:13px;
+  line-height:1.6;
+  animation:fadeUp 0.2s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.ai-msg.user{
+  background:var(--accent-soft);
+  color:var(--text);
+  align-self:flex-end;
+  max-width:85%;
+  border:1px solid rgba(167,139,250,0.15);
+}
+.ai-msg.ai{
+  background:var(--surface2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+.ai-msg.thinking{color:var(--text2);font-style:italic}
+.ai-quick-btns{
+  display:flex;flex-wrap:wrap;gap:6px;
+  padding:8px 12px;
+  border-bottom:1px solid var(--border);
+}
+.ai-quick{
+  padding:4px 10px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:none;
+  color:var(--text2);
+  font-size:11px;cursor:pointer;
+  font-family:inherit;
+  transition:all var(--transition);
+}
+.ai-quick:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.ai-input-row{
+  padding:12px;
+  display:flex;gap:8px;align-items:flex-end;
+  border-top:1px solid var(--border);
+}
+.ai-input{
+  flex:1;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:8px 12px;
+  color:var(--text);
+  font-size:13px;
+  font-family:inherit;
+  resize:none;
+  outline:none;
+  min-height:38px;max-height:120px;
+  transition:border var(--transition);
+  line-height:1.5;
+}
+.ai-input:focus{border-color:var(--accent)}
+.ai-input::placeholder{color:var(--text3)}
+.ai-send{
+  width:34px;height:34px;
+  background:var(--accent);
+  border:none;border-radius:var(--r-sm);
+  cursor:pointer;
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--transition);
+  flex-shrink:0;
+}
+.ai-send:hover{background:var(--accent2);box-shadow:0 0 16px rgba(167,139,250,0.4)}
+.ai-send:disabled{opacity:0.4;cursor:not-allowed;box-shadow:none}
+.ai-send svg{width:15px;height:15px}
+
+/* ── COMMAND PALETTE ── */
+.cmd-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(4px);
+  z-index:1000;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding-top:15vh;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.15s;
+}
+.cmd-overlay.open{opacity:1;pointer-events:all}
+.cmd-box{
+  width:520px;max-width:90vw;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 24px 80px rgba(0,0,0,0.5);
+  transform:scale(0.96);
+  transition:transform 0.15s;
+}
+.cmd-overlay.open .cmd-box{transform:scale(1)}
+.cmd-input-wrap{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+}
+.cmd-input-wrap svg{color:var(--text3);flex-shrink:0;width:18px;height:18px}
+.cmd-input{
+  flex:1;background:none;border:none;outline:none;
+  font-size:15px;color:var(--text);font-family:inherit;
+}
+.cmd-input::placeholder{color:var(--text3)}
+.cmd-results{max-height:360px;overflow-y:auto;padding:8px}
+.cmd-section{
+  padding:6px 8px 4px;
+  font-size:10px;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;color:var(--text3);
+}
+.cmd-item{
+  padding:10px 10px;
+  border-radius:var(--r-sm);
+  cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  transition:background var(--transition);
+}
+.cmd-item:hover,.cmd-item.focused{background:var(--surface3)}
+.cmd-item-icon{
+  width:30px;height:30px;
+  border-radius:var(--r-sm);
+  background:var(--surface3);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text2);
+  flex-shrink:0;
+}
+.cmd-item-icon svg{width:14px;height:14px}
+.cmd-item-label{font-size:13px;font-weight:500;flex:1}
+.cmd-item-kbd{
+  font-family:'DM Mono',monospace;
+  font-size:10px;color:var(--text3);
+  background:var(--surface3);
+  padding:2px 5px;border-radius:3px;
+  border:1px solid var(--border);
+}
+.cmd-footer{
+  padding:10px 16px;
+  border-top:1px solid var(--border);
+  display:flex;gap:12px;
+  font-size:11px;color:var(--text3);
+}
+.cmd-footer kbd{
+  font-family:'DM Mono',monospace;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:3px;
+  padding:1px 4px;font-size:10px;
+}
+
+/* ── FOCUS MODE OVERLAY ── */
+.focus-indicator{
+  position:fixed;bottom:40px;left:50%;transform:translateX(-50%);
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:30px;
+  padding:8px 16px;
+  font-size:12px;
+  color:var(--text2);
+  display:flex;align-items:center;gap:8px;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+  z-index:100;
+}
+.focus-indicator.show{opacity:1;pointer-events:all}
+.focus-indicator-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:var(--r);
+  padding:10px 16px;
+  font-size:13px;
+  color:var(--text);
+  display:flex;align-items:center;gap:8px;
+  z-index:2000;
+  transform:translateY(10px);opacity:0;
+  transition:all 0.2s;
+  pointer-events:none;
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.toast-icon.ok{background:rgba(52,211,153,0.15);color:var(--green)}
+.toast-icon.err{background:rgba(248,113,113,0.15);color:var(--red)}
+.toast-icon svg{width:11px;height:11px}
+
+/* ── SEARCH BAR ── */
+.search-bar{
+  position:absolute;top:0;left:0;right:0;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:10px 16px;
+  display:flex;align-items:center;gap:8px;
+  z-index:5;
+  transform:translateY(-100%);
+  transition:transform 0.2s;
+}
+.search-bar.open{transform:translateY(0)}
+.search-bar input{
+  flex:1;background:none;border:none;outline:none;
+  font-size:14px;color:var(--text);font-family:inherit;
+}
+.search-bar input::placeholder{color:var(--text3)}
+.search-count{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* misc */
+[data-light] .logo-dot{box-shadow:none}
+.spin{animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%,100%{opacity:0.5}50%{opacity:1}}
+
+@media(max-width:900px){
+  .ai-panel{display:none}
+  .sidebar{width:220px;min-width:220px}
+}
+@media(max-width:640px){
+  .sidebar{position:absolute;z-index:50;height:100%}
+  .sidebar.collapsed{width:0;min-width:0}
+  .toolbar .tb-btn span{display:none}
+}
+</style>
 </head>
 <body>
 
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <h2 id="logo">ProPad</h2>
-            <button onclick="toggleTheme()" class="tool-btn"><i class="fas fa-moon"></i></button>
-        </div>
-        <div style="padding: 0 10px;">
-            <button class="btn-new" onclick="createNewNote()">
-                <i class="fas fa-plus"></i> <span>New Note</span>
-            </button>
-        </div>
-        <div class="notes-list" id="notesList">
-            <!-- Notes injected here -->
-        </div>
-    </aside>
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <div class="logo">
+      <span class="logo-dot"></span>ProPad
+    </div>
+    <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme" id="themeBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </div>
 
-    <main class="main-content">
-        <div class="toolbar">
-            <div class="toolbar-group">
-                <button class="tool-btn" onclick="execCmd('bold')" title="Bold"><i class="fas fa-bold"></i></button>
-                <button class="tool-btn" onclick="execCmd('italic')" title="Italic"><i class="fas fa-italic"></i></button>
-                <button class="tool-btn" onclick="execCmd('underline')" title="Underline"><i class="fas fa-underline"></i></button>
-            </div>
-            <div class="toolbar-group">
-                <button class="tool-btn" onclick="execCmd('insertUnorderedList')" title="Bullet List"><i class="fas fa-list-ul"></i></button>
-                <button class="tool-btn" onclick="execCmd('insertOrderedList')" title="Numbered List"><i class="fas fa-list-ol"></i></button>
-            </div>
-            <div class="toolbar-group">
-                <button class="tool-btn" onclick="execCmd('justifyLeft')"><i class="fas fa-align-left"></i></button>
-                <button class="tool-btn" onclick="execCmd('justifyCenter')"><i class="fas fa-align-center"></i></button>
-            </div>
-            <div class="toolbar-group" style="border: none;">
-                <button class="tool-btn" onclick="downloadNote()" title="Download TXT"><i class="fas fa-download"></i></button>
-                <button class="tool-btn" onclick="copyToClipboard()" title="Copy All"><i class="fas fa-copy"></i></button>
-            </div>
-        </div>
+  <div class="sidebar-actions">
+    <button class="btn-new" onclick="createNote()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Note
+    </button>
+  </div>
 
-        <div id="editor" contenteditable="true" oninput="saveCurrentNote()"></div>
+  <div class="sidebar-section">Notes</div>
+  <div class="notes-list" id="notesList"></div>
 
-        <div class="status-bar">
-            <span id="wordCount">0 words</span>
-            <span id="saveStatus">Saved locally</span>
-        </div>
-    </main>
+  <div class="sidebar-bottom">
+    <button class="icon-btn" onclick="openCmd()" title="Command palette (⌘K)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <span style="flex:1;font-size:11px;color:var(--text3)">⌘K for commands</span>
+    <button class="icon-btn" onclick="exportAll()" title="Export all notes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+  </div>
+</aside>
 
-    <script>
-        let notes = JSON.parse(localStorage.getItem('propad_notes')) || [];
-        let currentNoteId = localStorage.getItem('propad_current_id') || null;
+<!-- MAIN -->
+<main class="main">
+  <div style="position:relative;flex-shrink:0">
+    <!-- Search Bar -->
+    <div class="search-bar" id="searchBar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text3)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search in note..." oninput="handleSearch()">
+      <span class="search-count" id="searchCount"></span>
+      <button class="icon-btn" onclick="closeSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
 
-        // Initialize App
-        function init() {
-            if (notes.length === 0) {
-                createNewNote();
-            } else {
-                renderSidebar();
-                loadNote(currentNoteId || notes[0].id);
-            }
-            updateStats();
-            
-            // Theme check
-            if (localStorage.getItem('propad_theme') === 'dark') {
-                document.body.setAttribute('data-theme', 'dark');
-            }
-        }
+  <!-- Topbar -->
+  <div class="topbar">
+    <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-title" id="topbarTitle">Untitled Note</div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <span class="tag saved" id="saveTag">Saved</span>
+      <button class="icon-btn" onclick="toggleFocus()" title="Focus mode (⌘.)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+      </button>
+      <button class="icon-btn" onclick="toggleAI()" title="AI Assistant" id="aiToggleBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </button>
+    </div>
+  </div>
 
-        // Editor Commands
-        function execCmd(command) {
-            document.execCommand(command, false, null);
-            saveCurrentNote();
-        }
+  <!-- Toolbar -->
+  <div class="toolbar" id="toolbar">
+    <button class="tb-btn" onclick="cmd('bold')" title="Bold ⌘B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6z"/><path d="M6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z"/></svg></button>
+    <button class="tb-btn" onclick="cmd('italic')" title="Italic ⌘I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
+    <button class="tb-btn" onclick="cmd('underline')" title="Underline ⌘U"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 3v7a6 6 0 006 6 6 6 0 006-6V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg></button>
+    <button class="tb-btn" onclick="cmd('strikeThrough')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="12" x2="20" y2="12"/><path d="M17.5 7C17.5 5.1 15.5 3 12 3S6.5 5.1 6.5 7c0 2.5 3 3.5 5.5 3.5"/><path d="M8 17c0 2 2.5 4 4.5 4s4-1.5 4.5-4"/></svg></button>
+    <div class="tb-div"></div>
+    <select class="tb-select" onchange="setBlock(this.value)" id="blockSel">
+      <option value="p">Paragraph</option>
+      <option value="h1">Heading 1</option>
+      <option value="h2">Heading 2</option>
+      <option value="h3">Heading 3</option>
+      <option value="blockquote">Quote</option>
+      <option value="pre">Code</option>
+    </select>
+    <div class="tb-div"></div>
+    <button class="tb-btn" onclick="cmd('insertUnorderedList')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg></button>
+    <button class="tb-btn" onclick="cmd('insertOrderedList')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button>
+    <div class="tb-div"></div>
+    <button class="tb-btn" onclick="cmd('justifyLeft')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg></button>
+    <button class="tb-btn" onclick="cmd('justifyCenter')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+    <div class="tb-div"></div>
+    <button class="tb-btn" onclick="insertLink()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></button>
+    <button class="tb-btn" onclick="insertImg()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
+    <div class="tb-div"></div>
+    <button class="tb-btn" onclick="openFindReplace()" title="Find ⌘F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+    <div style="flex:1"></div>
+    <button class="tb-btn" onclick="downloadNote()" title="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span> Export</span></button>
+    <button class="tb-btn" onclick="copyAll()" title="Copy all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg><span> Copy</span></button>
+  </div>
 
-        // Note Management
-        function createNewNote() {
-            const newNote = {
-                id: Date.now().toString(),
-                title: "Untitled Note",
-                content: "Start writing...",
-                timestamp: new Date().getTime()
-            };
-            notes.unshift(newNote);
-            currentNoteId = newNote.id;
-            saveToStorage();
-            renderSidebar();
-            loadNote(newNote.id);
-        }
+  <!-- Editor -->
+  <div class="editor-wrap" id="editorWrap">
+    <div id="editor" contenteditable="true" data-placeholder="Start writing… (try ⌘K for commands or the AI panel →)" oninput="onEdit()" onkeydown="handleEditorKey(event)"></div>
+  </div>
 
-        function loadNote(id) {
-            const note = notes.find(n => n.id === id);
-            if (note) {
-                currentNoteId = id;
-                document.getElementById('editor').innerHTML = note.content;
-                localStorage.setItem('propad_current_id', id);
-                renderSidebar();
-                updateStats();
-            }
-        }
+  <!-- Status Bar -->
+  <div class="statusbar">
+    <div class="stat">
+      <span class="stat-dot"></span>
+      <span id="statSave">Auto-saved</span>
+    </div>
+    <div class="stat">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/></svg>
+      <span id="statWords">0 words</span>
+    </div>
+    <div class="stat">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span id="statRead">0 min read</span>
+    </div>
+    <div style="flex:1"></div>
+    <div class="stat" id="statChars">0 chars</div>
+  </div>
+</main>
 
-        function saveCurrentNote() {
-            const content = document.getElementById('editor').innerHTML;
-            const text = document.getElementById('editor').innerText;
-            
-            const noteIndex = notes.findIndex(n => n.id === currentNoteId);
-            if (noteIndex > -1) {
-                notes[noteIndex].content = content;
-                // Use first line of text as title
-                const firstLine = text.trim().split('\n')[0].substring(0, 30);
-                notes[noteIndex].title = firstLine || "Untitled Note";
-                notes[noteIndex].timestamp = new Date().getTime();
-            }
-            
-            saveToStorage();
-            updateSidebarTitle(currentNoteId, notes[noteIndex].title);
-            updateStats();
-            
-            document.getElementById('saveStatus').innerText = "Auto-saved " + new Date().toLocaleTimeString();
-        }
+<!-- AI PANEL -->
+<aside class="ai-panel hidden" id="aiPanel">
+  <div class="ai-header">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span class="ai-title">AI Assistant</span>
+    <span class="ai-badge">Claude</span>
+    <button class="icon-btn" onclick="toggleAI()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="ai-quick-btns">
+    <button class="ai-quick" onclick="aiQuick('Improve the writing quality of my note')">✨ Improve</button>
+    <button class="ai-quick" onclick="aiQuick('Summarize my note in 3 bullet points')">📋 Summarize</button>
+    <button class="ai-quick" onclick="aiQuick('Fix grammar and spelling in my note')">🔤 Fix grammar</button>
+    <button class="ai-quick" onclick="aiQuick('Make my note more concise')">✂️ Shorten</button>
+    <button class="ai-quick" onclick="aiQuick('Expand and add more detail to my note')">📝 Expand</button>
+    <button class="ai-quick" onclick="aiQuick('Suggest a better structure for my note')">🏗️ Restructure</button>
+  </div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-msg ai">Hey! I'm your writing assistant. Share your note or ask me anything — I can improve, summarize, expand, or brainstorm with you.</div>
+  </div>
+  <div class="ai-input-row">
+    <textarea class="ai-input" id="aiInput" placeholder="Ask about your note…" rows="1" onkeydown="aiKeydown(event)" oninput="autoResize(this)"></textarea>
+    <button class="ai-send" id="aiSendBtn" onclick="sendAI()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</aside>
 
-        function deleteNote(id, event) {
-            event.stopPropagation();
-            notes = notes.filter(n => n.id !== id);
-            if (currentNoteId === id) {
-                currentNoteId = notes.length > 0 ? notes[0].id : null;
-            }
-            saveToStorage();
-            if (notes.length === 0) createNewNote();
-            else {
-                renderSidebar();
-                loadNote(currentNoteId);
-            }
-        }
+<!-- COMMAND PALETTE -->
+<div class="cmd-overlay" id="cmdOverlay" onclick="closeCmd(event)">
+  <div class="cmd-box" onclick="e=>e.stopPropagation()">
+    <div class="cmd-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="cmd-input" id="cmdInput" placeholder="Search commands…" oninput="filterCmd()" onkeydown="cmdKey(event)">
+    </div>
+    <div class="cmd-results" id="cmdResults"></div>
+    <div class="cmd-footer">
+      <span><kbd>↑↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> run</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</div>
 
-        // Storage & UI Updates
-        function saveToStorage() {
-            localStorage.setItem('propad_notes', JSON.stringify(notes));
-        }
+<!-- FOCUS INDICATOR -->
+<div class="focus-indicator" id="focusIndicator">
+  <span class="focus-indicator-dot"></span>
+  Focus mode — press <kbd style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-family:monospace">⌘.</kbd> to exit
+  <button style="background:none;border:none;cursor:pointer;color:var(--text3);margin-left:4px;font-size:16px;" onclick="toggleFocus()">×</button>
+</div>
 
-        function renderSidebar() {
-            const list = document.getElementById('notesList');
-            list.innerHTML = '';
-            notes.sort((a, b) => b.timestamp - a.timestamp).forEach(note => {
-                const div = document.createElement('div');
-                div.className = `note-item ${note.id === currentNoteId ? 'active' : ''}`;
-                div.onclick = () => loadNote(note.id);
-                div.innerHTML = `
-                    <i class="far fa-file-alt"></i> 
-                    <span>${note.title}</span>
-                    <i class="fas fa-trash delete-btn" onclick="deleteNote('${note.id}', event)"></i>
-                `;
-                list.appendChild(div);
-            });
-        }
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon ok" id="toastIcon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <span id="toastMsg"></span>
+</div>
 
-        function updateSidebarTitle(id, title) {
-            const activeItem = document.querySelector('.note-item.active span');
-            if (activeItem) activeItem.innerText = title;
-        }
+<script>
+// ── STATE ──
+let notes = [];
+let currentId = null;
+let saveTimer = null;
+let focusMode = false;
+let aiPanelOpen = false;
+let cmdIdx = 0;
+let isAILoading = false;
+let aiHistory = [];
 
-        function updateStats() {
-            const text = document.getElementById('editor').innerText;
-            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-            document.getElementById('wordCount').innerText = `${words} words`;
-        }
+const STORAGE_KEY = 'propad_v2_notes';
+const THEME_KEY = 'propad_v2_theme';
+const ID_KEY = 'propad_v2_id';
 
-        // Features
-        function toggleTheme() {
-            const body = document.body;
-            const isDark = body.getAttribute('data-theme') === 'dark';
-            body.setAttribute('data-theme', isDark ? 'light' : 'dark');
-            localStorage.setItem('propad_theme', isDark ? 'light' : 'dark');
-        }
+// ── INIT ──
+function init() {
+  try { notes = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch(e){ notes=[]; }
+  currentId = localStorage.getItem(ID_KEY);
+  if(localStorage.getItem(THEME_KEY) === 'light') document.documentElement.setAttribute('data-light','');
 
-        function downloadNote() {
-            const text = document.getElementById('editor').innerText;
-            const blob = new Blob([text], { type: 'text/plain' });
-            const anchor = document.createElement('a');
-            anchor.download = `note-${Date.now()}.txt`;
-            anchor.href = window.URL.createObjectURL(blob);
-            anchor.click();
-        }
+  if(notes.length === 0) { createNote(); return; }
+  renderSidebar();
+  const found = notes.find(n=>n.id===currentId);
+  loadNote(found ? currentId : notes[0].id);
+  renderCmd();
+}
 
-        function copyToClipboard() {
-            const text = document.getElementById('editor').innerText;
-            navigator.clipboard.writeText(text).then(() => {
-                alert("Copied to clipboard!");
-            });
-        }
+// ── NOTES ──
+function createNote() {
+  const n = { id: Date.now().toString(), title: 'Untitled Note', content: '', ts: Date.now() };
+  notes.unshift(n);
+  save();
+  renderSidebar();
+  loadNote(n.id);
+  setTimeout(()=>document.getElementById('editor').focus(),100);
+}
 
-        // Global Shortcuts
-        document.addEventListener('keydown', e => {
-            if (e.ctrlKey && e.key === 's') {
-                e.preventDefault();
-                saveCurrentNote();
-            }
-        });
+function loadNote(id) {
+  const n = notes.find(n=>n.id===id);
+  if(!n) return;
+  currentId = id;
+  localStorage.setItem(ID_KEY, id);
+  document.getElementById('editor').innerHTML = n.content || '';
+  document.getElementById('topbarTitle').textContent = n.title;
+  updateStats();
+  renderSidebar();
+  aiHistory = [];
+}
 
-        init();
-    </script>
+function deleteNote(id, e) {
+  e.stopPropagation();
+  if(notes.length === 1) { toast('Cannot delete the only note','err'); return; }
+  notes = notes.filter(n=>n.id!==id);
+  if(currentId===id) { currentId=notes[0].id; loadNote(currentId); }
+  save();
+  renderSidebar();
+  toast('Note deleted');
+}
+
+function onEdit() {
+  const ed = document.getElementById('editor');
+  const text = ed.innerText.trim();
+  const firstLine = text.split('\n')[0].substring(0,50) || 'Untitled Note';
+  const idx = notes.findIndex(n=>n.id===currentId);
+  if(idx===-1) return;
+  notes[idx].content = ed.innerHTML;
+  notes[idx].title = firstLine;
+  notes[idx].ts = Date.now();
+  document.getElementById('topbarTitle').textContent = firstLine;
+
+  const saveTag = document.getElementById('saveTag');
+  saveTag.textContent = 'Saving…'; saveTag.className='tag';
+
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    save();
+    renderSidebar();
+    saveTag.textContent = 'Saved'; saveTag.className='tag saved';
+    document.getElementById('statSave').textContent = 'Saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }, 600);
+  updateStats();
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+}
+
+function renderSidebar() {
+  const el = document.getElementById('notesList');
+  const sorted = [...notes].sort((a,b)=>b.ts-a.ts);
+  el.innerHTML = sorted.map(n=>`
+    <div class="note-item ${n.id===currentId?'active':''}" onclick="loadNote('${n.id}')">
+      <svg class="note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <div class="note-meta">
+        <div class="note-title">${esc(n.title)}</div>
+        <div class="note-date">${relTime(n.ts)}</div>
+      </div>
+      <button class="note-del" onclick="deleteNote('${n.id}',event)" title="Delete">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>`).join('');
+}
+
+function updateStats() {
+  const text = document.getElementById('editor').innerText;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const chars = text.length;
+  const readMin = Math.ceil(words/200) || 1;
+  document.getElementById('statWords').textContent = words+' words';
+  document.getElementById('statRead').textContent = readMin+' min read';
+  document.getElementById('statChars').textContent = chars+' chars';
+  document.getElementById('wordCount') && (document.getElementById('wordCount').textContent = words+' words');
+}
+
+// ── EDITOR COMMANDS ──
+function cmd(c){ document.execCommand(c,false,null); onEdit(); }
+
+function setBlock(tag) {
+  document.execCommand('formatBlock',false,tag==='pre'?'pre':tag);
+  document.getElementById('editor').focus();
+}
+
+function handleEditorKey(e) {
+  if(e.key==='Tab'){
+    e.preventDefault();
+    document.execCommand('insertHTML',false,'&nbsp;&nbsp;&nbsp;&nbsp;');
+  }
+  if(e.metaKey||e.ctrlKey){
+    if(e.key==='b'){e.preventDefault();cmd('bold')}
+    if(e.key==='i'){e.preventDefault();cmd('italic')}
+    if(e.key==='u'){e.preventDefault();cmd('underline')}
+    if(e.key==='k'&&!e.shiftKey){e.preventDefault();openCmd()}
+    if(e.key==='f'){e.preventDefault();openFindReplace()}
+    if(e.key==='.'){e.preventDefault();toggleFocus()}
+  }
+}
+
+function insertLink() {
+  const url = prompt('Enter URL:');
+  if(url) document.execCommand('createLink',false,url);
+}
+
+function insertImg() {
+  const url = prompt('Enter image URL:');
+  if(url) document.execCommand('insertImage',false,url);
+}
+
+// ── FEATURES ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const isLight = root.hasAttribute('data-light');
+  isLight ? root.removeAttribute('data-light') : root.setAttribute('data-light','');
+  localStorage.setItem(THEME_KEY, isLight?'dark':'light');
+}
+
+function toggleFocus() {
+  focusMode = !focusMode;
+  const wrap = document.getElementById('editorWrap');
+  const sidebar = document.getElementById('sidebar');
+  const toolbar = document.getElementById('toolbar');
+  const indicator = document.getElementById('focusIndicator');
+  if(focusMode){
+    wrap.classList.add('focus-mode');
+    sidebar.classList.add('collapsed');
+    toolbar.style.display='none';
+    indicator.classList.add('show');
+    if(aiPanelOpen) toggleAI();
+  } else {
+    wrap.classList.remove('focus-mode');
+    sidebar.classList.remove('collapsed');
+    toolbar.style.display='';
+    indicator.classList.remove('show');
+  }
+}
+
+function toggleAI() {
+  aiPanelOpen = !aiPanelOpen;
+  document.getElementById('aiPanel').classList.toggle('hidden',!aiPanelOpen);
+  document.getElementById('aiToggleBtn').classList.toggle('active',aiPanelOpen);
+  if(aiPanelOpen) document.getElementById('aiInput').focus();
+}
+
+function downloadNote() {
+  const n = notes.find(n=>n.id===currentId);
+  if(!n) return;
+  const text = document.getElementById('editor').innerText;
+  const blob = new Blob([text],{type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (n.title||'note').replace(/[^a-z0-9]/gi,'_').toLowerCase()+'.txt';
+  a.click();
+  toast('Exported as .txt');
+}
+
+function exportAll() {
+  const allText = notes.map(n=>`=== ${n.title} ===\n\n${n.content.replace(/<[^>]+>/g,'')}\n\n`).join('\n---\n\n');
+  const blob = new Blob([allText],{type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'propad_export_'+Date.now()+'.txt';
+  a.click();
+  toast('Exported all notes');
+}
+
+function copyAll() {
+  const text = document.getElementById('editor').innerText;
+  navigator.clipboard.writeText(text).then(()=>toast('Copied to clipboard!')).catch(()=>toast('Copy failed','err'));
+}
+
+// ── FIND / SEARCH ──
+function openFindReplace() {
+  const bar = document.getElementById('searchBar');
+  bar.classList.add('open');
+  document.getElementById('searchInput').focus();
+}
+
+function closeSearch() {
+  document.getElementById('searchBar').classList.remove('open');
+  document.getElementById('searchInput').value='';
+  document.getElementById('searchCount').textContent='';
+}
+
+function handleSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  const ed = document.getElementById('editor');
+  if(!q){document.getElementById('searchCount').textContent='';return;}
+  const text = ed.innerText;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+  const matches = text.match(re);
+  document.getElementById('searchCount').textContent = matches?(matches.length+' match'+(matches.length!==1?'es':'')):'No matches';
+}
+
+// ── COMMAND PALETTE ──
+const commands = [
+  {label:'New Note', icon:'plus', cat:'Notes', action:()=>createNote(), kbd:'⌘N'},
+  {label:'Delete Current Note', icon:'trash', cat:'Notes', action:()=>deleteNote(currentId,{stopPropagation:()=>{}})},
+  {label:'Download Note', icon:'download', cat:'File', action:()=>downloadNote(), kbd:''},
+  {label:'Export All Notes', icon:'package', cat:'File', action:()=>exportAll()},
+  {label:'Copy All Text', icon:'copy', cat:'Edit', action:()=>copyAll()},
+  {label:'Bold', icon:'bold', cat:'Format', action:()=>cmd('bold'), kbd:'⌘B'},
+  {label:'Italic', icon:'italic', cat:'Format', action:()=>cmd('italic'), kbd:'⌘I'},
+  {label:'Underline', icon:'underline', cat:'Format', action:()=>cmd('underline'), kbd:'⌘U'},
+  {label:'Bullet List', icon:'list', cat:'Format', action:()=>cmd('insertUnorderedList')},
+  {label:'Numbered List', icon:'list', cat:'Format', action:()=>cmd('insertOrderedList')},
+  {label:'Toggle Dark/Light', icon:'sun', cat:'View', action:()=>toggleTheme()},
+  {label:'Focus Mode', icon:'maximize', cat:'View', action:()=>toggleFocus(), kbd:'⌘.'},
+  {label:'Toggle AI Panel', icon:'zap', cat:'View', action:()=>toggleAI()},
+  {label:'Find in Note', icon:'search', cat:'Edit', action:()=>openFindReplace(), kbd:'⌘F'},
+  {label:'Improve Writing (AI)', icon:'zap', cat:'AI', action:()=>{if(!aiPanelOpen)toggleAI();aiQuick('Improve the writing quality of my note')}},
+  {label:'Summarize Note (AI)', icon:'zap', cat:'AI', action:()=>{if(!aiPanelOpen)toggleAI();aiQuick('Summarize my note in 3 bullet points')}},
+  {label:'Fix Grammar (AI)', icon:'zap', cat:'AI', action:()=>{if(!aiPanelOpen)toggleAI();aiQuick('Fix grammar and spelling in my note')}},
+];
+
+let filteredCmds = commands;
+
+function renderCmd() {
+  const el = document.getElementById('cmdResults');
+  const cats = [...new Set(filteredCmds.map(c=>c.cat))];
+  el.innerHTML = cats.map(cat=>`
+    <div class="cmd-section">${cat}</div>
+    ${filteredCmds.filter(c=>c.cat===cat).map((c,i)=>{
+      const gi = filteredCmds.indexOf(c);
+      return `<div class="cmd-item ${gi===cmdIdx?'focused':''}" onclick="runCmd(${gi})">
+        <div class="cmd-item-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${cmdSVG(c.icon)}</svg></div>
+        <span class="cmd-item-label">${c.label}</span>
+        ${c.kbd?`<span class="cmd-item-kbd">${c.kbd}</span>`:''}
+      </div>`;
+    }).join('')}`).join('');
+}
+
+function cmdSVG(icon){
+  const map={
+    plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/>',
+    download:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    package:'<line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>',
+    copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
+    bold:'<path d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6z"/><path d="M6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z"/>',
+    italic:'<line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/>',
+    underline:'<path d="M6 3v7a6 6 0 006 6 6 6 0 006-6V3"/><line x1="4" y1="21" x2="20" y2="21"/>',
+    list:'<line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/>',
+    sun:'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>',
+    maximize:'<path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>',
+    zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  };
+  return map[icon]||'<circle cx="12" cy="12" r="4"/>';
+}
+
+function filterCmd() {
+  const q = document.getElementById('cmdInput').value.toLowerCase();
+  filteredCmds = q ? commands.filter(c=>c.label.toLowerCase().includes(q)||c.cat.toLowerCase().includes(q)) : commands;
+  cmdIdx = 0;
+  renderCmd();
+}
+
+function cmdKey(e) {
+  if(e.key==='ArrowDown'){e.preventDefault();cmdIdx=Math.min(cmdIdx+1,filteredCmds.length-1);renderCmd()}
+  else if(e.key==='ArrowUp'){e.preventDefault();cmdIdx=Math.max(cmdIdx-1,0);renderCmd()}
+  else if(e.key==='Enter'){e.preventDefault();runCmd(cmdIdx)}
+  else if(e.key==='Escape') closeCmd(null,true);
+}
+
+function runCmd(i) {
+  filteredCmds[i]?.action();
+  closeCmd(null,true);
+}
+
+function openCmd() {
+  document.getElementById('cmdOverlay').classList.add('open');
+  document.getElementById('cmdInput').value='';
+  filteredCmds = commands; cmdIdx=0; renderCmd();
+  setTimeout(()=>document.getElementById('cmdInput').focus(),50);
+}
+
+function closeCmd(e, force) {
+  if(force||e?.target===document.getElementById('cmdOverlay')) {
+    document.getElementById('cmdOverlay').classList.remove('open');
+  }
+}
+
+// ── AI PANEL ──
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const q = input.value.trim();
+  if(!q || isAILoading) return;
+  input.value=''; autoResize(input);
+
+  const noteContent = document.getElementById('editor').innerText.trim();
+  addMsg(q,'user');
+  const thinkEl = addMsg('Thinking…','ai thinking');
+  isAILoading = true;
+  document.getElementById('aiSendBtn').disabled=true;
+
+  aiHistory.push({role:'user',content:q});
+
+  const systemPrompt = `You are a writing assistant embedded in ProPad, a note-taking app. Help the user with their writing. Be concise and direct. The user's current note contains:\n\n${noteContent||'(empty note)'}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:systemPrompt,
+        messages:aiHistory,
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.find(b=>b.type==='text')?.text || 'Sorry, something went wrong.';
+    thinkEl.textContent = reply;
+    thinkEl.className = 'ai-msg ai';
+    aiHistory.push({role:'assistant',content:reply});
+  } catch(err) {
+    thinkEl.textContent = 'Connection error. Please try again.';
+    thinkEl.className = 'ai-msg ai';
+  }
+  isAILoading = false;
+  document.getElementById('aiSendBtn').disabled=false;
+}
+
+function addMsg(text, type) {
+  const el = document.createElement('div');
+  el.className = 'ai-msg '+type;
+  el.textContent = text;
+  const msgs = document.getElementById('aiMessages');
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+  return el;
+}
+
+function aiQuick(prompt) {
+  if(!aiPanelOpen) toggleAI();
+  document.getElementById('aiInput').value = prompt;
+  setTimeout(sendAI, 100);
+}
+
+function aiKeydown(e) {
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendAI(); }
+}
+
+function autoResize(el) {
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,120)+'px';
+}
+
+// ── TOAST ──
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  const icon = document.getElementById('toastIcon');
+  document.getElementById('toastMsg').textContent = msg;
+  icon.className = 'toast-icon '+type;
+  icon.innerHTML = type==='ok'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── GLOBAL SHORTCUTS ──
+document.addEventListener('keydown', e => {
+  if((e.metaKey||e.ctrlKey) && e.key==='k' && !e.shiftKey){ e.preventDefault(); openCmd(); }
+  if((e.metaKey||e.ctrlKey) && e.key==='.') { e.preventDefault(); toggleFocus(); }
+  if((e.metaKey||e.ctrlKey) && e.key==='n' && !e.shiftKey){ e.preventDefault(); createNote(); }
+  if(e.key==='Escape') { closeCmd(null,true); closeSearch(); }
+});
+
+// ── UTILS ──
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function relTime(ts) {
+  const d = Date.now()-ts;
+  if(d < 60000) return 'Just now';
+  if(d < 3600000) return Math.floor(d/60000)+'m ago';
+  if(d < 86400000) return Math.floor(d/3600000)+'h ago';
+  return new Date(ts).toLocaleDateString([],{month:'short',day:'numeric'});
+}
+
+init();
+</script>
 </body>
 </html>
