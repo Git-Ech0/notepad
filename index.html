@@ -6,6 +6,7 @@
 <title>ProPad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Mona+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://js.puter.com/v2/"></script>
 <style>
 :root {
   --bg: #0f0f11;
@@ -610,7 +611,7 @@ select.tb-select:hover{border-color:var(--border2);color:var(--text)}
     <button class="icon-btn" onclick="openCmd()" title="Command palette (⌘K)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </button>
-    <span style="flex:1;font-size:11px;color:var(--text3)">⌘K for commands</span>
+    <span style="flex:1;font-size:11px;color:var(--text3)">Ctrl+K for commands</span>
     <button class="icon-btn" onclick="exportAll()" title="Export all notes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     </button>
@@ -681,7 +682,7 @@ select.tb-select:hover{border-color:var(--border2);color:var(--text)}
 
   <!-- Editor -->
   <div class="editor-wrap" id="editorWrap">
-    <div id="editor" contenteditable="true" data-placeholder="Start writing… (try ⌘K for commands or the AI panel →)" oninput="onEdit()" onkeydown="handleEditorKey(event)"></div>
+    <div id="editor" contenteditable="true" data-placeholder="Start writing… (try Ctrl+K for commands or the AI panel →)" oninput="onEdit()" onkeydown="handleEditorKey(event)"></div>
   </div>
 
   <!-- Status Bar -->
@@ -708,7 +709,7 @@ select.tb-select:hover{border-color:var(--border2);color:var(--text)}
   <div class="ai-header">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
     <span class="ai-title">AI Assistant</span>
-    <span class="ai-badge">Claude</span>
+    <span class="ai-badge">Puter AI</span>
     <button class="icon-btn" onclick="toggleAI()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
@@ -751,7 +752,7 @@ select.tb-select:hover{border-color:var(--border2);color:var(--text)}
 <!-- FOCUS INDICATOR -->
 <div class="focus-indicator" id="focusIndicator">
   <span class="focus-indicator-dot"></span>
-  Focus mode — press <kbd style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-family:monospace">⌘.</kbd> to exit
+  Focus mode — press <kbd style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-family:monospace">Ctrl+.</kbd> to exit
   <button style="background:none;border:none;cursor:pointer;color:var(--text3);margin-left:4px;font-size:16px;" onclick="toggleFocus()">×</button>
 </div>
 
@@ -1002,20 +1003,20 @@ function handleSearch() {
 
 // ── COMMAND PALETTE ──
 const commands = [
-  {label:'New Note', icon:'plus', cat:'Notes', action:()=>createNote(), kbd:'⌘N'},
+  {label:'New Note', icon:'plus', cat:'Notes', action:()=>createNote(), kbd:'Ctrl+N'},
   {label:'Delete Current Note', icon:'trash', cat:'Notes', action:()=>deleteNote(currentId,{stopPropagation:()=>{}})},
   {label:'Download Note', icon:'download', cat:'File', action:()=>downloadNote(), kbd:''},
   {label:'Export All Notes', icon:'package', cat:'File', action:()=>exportAll()},
   {label:'Copy All Text', icon:'copy', cat:'Edit', action:()=>copyAll()},
-  {label:'Bold', icon:'bold', cat:'Format', action:()=>cmd('bold'), kbd:'⌘B'},
-  {label:'Italic', icon:'italic', cat:'Format', action:()=>cmd('italic'), kbd:'⌘I'},
-  {label:'Underline', icon:'underline', cat:'Format', action:()=>cmd('underline'), kbd:'⌘U'},
+  {label:'Bold', icon:'bold', cat:'Format', action:()=>cmd('bold'), kbd:'Ctrl+B'},
+  {label:'Italic', icon:'italic', cat:'Format', action:()=>cmd('italic'), kbd:'Ctrl+I'},
+  {label:'Underline', icon:'underline', cat:'Format', action:()=>cmd('underline'), kbd:'Ctrl+U'},
   {label:'Bullet List', icon:'list', cat:'Format', action:()=>cmd('insertUnorderedList')},
   {label:'Numbered List', icon:'list', cat:'Format', action:()=>cmd('insertOrderedList')},
   {label:'Toggle Dark/Light', icon:'sun', cat:'View', action:()=>toggleTheme()},
-  {label:'Focus Mode', icon:'maximize', cat:'View', action:()=>toggleFocus(), kbd:'⌘.'},
+  {label:'Focus Mode', icon:'maximize', cat:'View', action:()=>toggleFocus(), kbd:'Ctrl+.'},
   {label:'Toggle AI Panel', icon:'zap', cat:'View', action:()=>toggleAI()},
-  {label:'Find in Note', icon:'search', cat:'Edit', action:()=>openFindReplace(), kbd:'⌘F'},
+  {label:'Find in Note', icon:'search', cat:'Edit', action:()=>openFindReplace(), kbd:'Ctrl+F'},
   {label:'Improve Writing (AI)', icon:'zap', cat:'AI', action:()=>{if(!aiPanelOpen)toggleAI();aiQuick('Improve the writing quality of my note')}},
   {label:'Summarize Note (AI)', icon:'zap', cat:'AI', action:()=>{if(!aiPanelOpen)toggleAI();aiQuick('Summarize my note in 3 bullet points')}},
   {label:'Fix Grammar (AI)', icon:'zap', cat:'AI', action:()=>{if(!aiPanelOpen)toggleAI();aiQuick('Fix grammar and spelling in my note')}},
@@ -1102,28 +1103,21 @@ async function sendAI() {
   isAILoading = true;
   document.getElementById('aiSendBtn').disabled=true;
 
-  aiHistory.push({role:'user',content:q});
-
   const systemPrompt = `You are a writing assistant embedded in ProPad, a note-taking app. Help the user with their writing. Be concise and direct. The user's current note contains:\n\n${noteContent||'(empty note)'}`;
+  const fullPrompt = systemPrompt + '\n\nUser: ' + q;
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1000,
-        system:systemPrompt,
-        messages:aiHistory,
-      })
-    });
-    const data = await res.json();
-    const reply = data.content?.find(b=>b.type==='text')?.text || 'Sorry, something went wrong.';
-    thinkEl.textContent = reply;
+    thinkEl.textContent = '';
     thinkEl.className = 'ai-msg ai';
-    aiHistory.push({role:'assistant',content:reply});
+    const response = await puter.ai.chat(fullPrompt, {model:'gpt-4o-mini', stream:true});
+    for await (const chunk of response) {
+      const delta = chunk?.text ?? '';
+      thinkEl.textContent += delta;
+      document.getElementById('aiMessages').scrollTop = document.getElementById('aiMessages').scrollHeight;
+    }
+    if(!thinkEl.textContent) thinkEl.textContent = 'No response. Try again.';
   } catch(err) {
-    thinkEl.textContent = 'Connection error. Please try again.';
+    thinkEl.textContent = 'Error: ' + (err?.message || 'Something went wrong.');
     thinkEl.className = 'ai-msg ai';
   }
   isAILoading = false;
