@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProPad | Local Editor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --sidebar-bg: #f8f9fa;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --accent-color: #007bff;
+            --hover-color: #e9ecef;
+            --toolbar-bg: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1e1e1e;
+            --sidebar-bg: #252526;
+            --text-color: #d4d4d4;
+            --border-color: #333333;
+            --accent-color: #0e639c;
+            --hover-color: #37373d;
+            --toolbar-bg: #2d2d2d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-new {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .notes-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .note-item {
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 5px;
+            position: relative;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.9rem;
+        }
+
+        .note-item:hover { background-color: var(--hover-color); }
+        .note-item.active { background-color: var(--accent-color); color: white; }
+
+        .delete-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: none;
+            color: #ff4d4d;
+        }
+
+        .note-item:hover .delete-btn { display: block; }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-color);
+        }
+
+        .toolbar {
+            padding: 10px 20px;
+            background: var(--toolbar-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 5px;
+            border-right: 1px solid var(--border-color);
+            padding-right: 15px;
+        }
+
+        .tool-btn {
+            background: none;
+            border: 1px solid transparent;
+            color: var(--text-color);
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .tool-btn:hover { border-color: var(--border-color); background: var(--hover-color); }
+
+        #editor {
+            flex: 1;
+            padding: 40px;
+            outline: none;
+            overflow-y: auto;
+            line-height: 1.6;
+            font-size: 1.1rem;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .status-bar {
+            padding: 5px 20px;
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            color: #888;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar-header h2, .btn-new span, .note-item span { display: none; }
+            .sidebar-header { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2 id="logo">ProPad</h2>
+            <button onclick="toggleTheme()" class="tool-btn"><i class="fas fa-moon"></i></button>
+        </div>
+        <div style="padding: 0 10px;">
+            <button class="btn-new" onclick="createNewNote()">
+                <i class="fas fa-plus"></i> <span>New Note</span>
+            </button>
+        </div>
+        <div class="notes-list" id="notesList">
+            <!-- Notes injected here -->
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="execCmd('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+                <button class="tool-btn" onclick="execCmd('italic')" title="Italic"><i class="fas fa-italic"></i></button>
+                <button class="tool-btn" onclick="execCmd('underline')" title="Underline"><i class="fas fa-underline"></i></button>
+            </div>
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="execCmd('insertUnorderedList')" title="Bullet List"><i class="fas fa-list-ul"></i></button>
+                <button class="tool-btn" onclick="execCmd('insertOrderedList')" title="Numbered List"><i class="fas fa-list-ol"></i></button>
+            </div>
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="execCmd('justifyLeft')"><i class="fas fa-align-left"></i></button>
+                <button class="tool-btn" onclick="execCmd('justifyCenter')"><i class="fas fa-align-center"></i></button>
+            </div>
+            <div class="toolbar-group" style="border: none;">
+                <button class="tool-btn" onclick="downloadNote()" title="Download TXT"><i class="fas fa-download"></i></button>
+                <button class="tool-btn" onclick="copyToClipboard()" title="Copy All"><i class="fas fa-copy"></i></button>
+            </div>
+        </div>
+
+        <div id="editor" contenteditable="true" oninput="saveCurrentNote()"></div>
+
+        <div class="status-bar">
+            <span id="wordCount">0 words</span>
+            <span id="saveStatus">Saved locally</span>
+        </div>
+    </main>
+
+    <script>
+        let notes = JSON.parse(localStorage.getItem('propad_notes')) || [];
+        let currentNoteId = localStorage.getItem('propad_current_id') || null;
+
+        // Initialize App
+        function init() {
+            if (notes.length === 0) {
+                createNewNote();
+            } else {
+                renderSidebar();
+                loadNote(currentNoteId || notes[0].id);
+            }
+            updateStats();
+            
+            // Theme check
+            if (localStorage.getItem('propad_theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+        }
+
+        // Editor Commands
+        function execCmd(command) {
+            document.execCommand(command, false, null);
+            saveCurrentNote();
+        }
+
+        // Note Management
+        function createNewNote() {
+            const newNote = {
+                id: Date.now().toString(),
+                title: "Untitled Note",
+                content: "Start writing...",
+                timestamp: new Date().getTime()
+            };
+            notes.unshift(newNote);
+            currentNoteId = newNote.id;
+            saveToStorage();
+            renderSidebar();
+            loadNote(newNote.id);
+        }
+
+        function loadNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                currentNoteId = id;
+                document.getElementById('editor').innerHTML = note.content;
+                localStorage.setItem('propad_current_id', id);
+                renderSidebar();
+                updateStats();
+            }
+        }
+
+        function saveCurrentNote() {
+            const content = document.getElementById('editor').innerHTML;
+            const text = document.getElementById('editor').innerText;
+            
+            const noteIndex = notes.findIndex(n => n.id === currentNoteId);
+            if (noteIndex > -1) {
+                notes[noteIndex].content = content;
+                // Use first line of text as title
+                const firstLine = text.trim().split('\n')[0].substring(0, 30);
+                notes[noteIndex].title = firstLine || "Untitled Note";
+                notes[noteIndex].timestamp = new Date().getTime();
+            }
+            
+            saveToStorage();
+            updateSidebarTitle(currentNoteId, notes[noteIndex].title);
+            updateStats();
+            
+            document.getElementById('saveStatus').innerText = "Auto-saved " + new Date().toLocaleTimeString();
+        }
+
+        function deleteNote(id, event) {
+            event.stopPropagation();
+            notes = notes.filter(n => n.id !== id);
+            if (currentNoteId === id) {
+                currentNoteId = notes.length > 0 ? notes[0].id : null;
+            }
+            saveToStorage();
+            if (notes.length === 0) createNewNote();
+            else {
+                renderSidebar();
+                loadNote(currentNoteId);
+            }
+        }
+
+        // Storage & UI Updates
+        function saveToStorage() {
+            localStorage.setItem('propad_notes', JSON.stringify(notes));
+        }
+
+        function renderSidebar() {
+            const list = document.getElementById('notesList');
+            list.innerHTML = '';
+            notes.sort((a, b) => b.timestamp - a.timestamp).forEach(note => {
+                const div = document.createElement('div');
+                div.className = `note-item ${note.id === currentNoteId ? 'active' : ''}`;
+                div.onclick = () => loadNote(note.id);
+                div.innerHTML = `
+                    <i class="far fa-file-alt"></i> 
+                    <span>${note.title}</span>
+                    <i class="fas fa-trash delete-btn" onclick="deleteNote('${note.id}', event)"></i>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function updateSidebarTitle(id, title) {
+            const activeItem = document.querySelector('.note-item.active span');
+            if (activeItem) activeItem.innerText = title;
+        }
+
+        function updateStats() {
+            const text = document.getElementById('editor').innerText;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            document.getElementById('wordCount').innerText = `${words} words`;
+        }
+
+        // Features
+        function toggleTheme() {
+            const body = document.body;
+            const isDark = body.getAttribute('data-theme') === 'dark';
+            body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('propad_theme', isDark ? 'light' : 'dark');
+        }
+
+        function downloadNote() {
+            const text = document.getElementById('editor').innerText;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const anchor = document.createElement('a');
+            anchor.download = `note-${Date.now()}.txt`;
+            anchor.href = window.URL.createObjectURL(blob);
+            anchor.click();
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('editor').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Copied to clipboard!");
+            });
+        }
+
+        // Global Shortcuts
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                saveCurrentNote();
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
